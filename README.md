@@ -22,6 +22,7 @@ Replace any of the source workbooks with their latest versions, then run:
 
 ```powershell
 python scripts\build_dashboard_data.py
+python scripts\validate_dashboard.py
 ```
 
 The dashboard is intended to be served through GitHub Pages. For local preview, run `python -m http.server` in the project folder and open the displayed local URL. Opening `index.html` directly through `file://` will not load the JSON file.
@@ -31,3 +32,5 @@ MLSP data take precedence for capacity, hosted population, broad age profile and
 ## Reporting-month convention
 
 Visits dated from the 1st through the 7th are assigned to the preceding reporting month. If the same RAC appears more than once in a reporting wave, the latest submission is retained.
+
+The September 2026 refresh includes August ACTED visits (9 RACs, 543 residents). The new MLSP snapshot is dated 1 September 2026 and belongs to September, so August uses ACTED demographics and previously available MLSP capacity. September will appear once ACTED visits establish that reporting month.

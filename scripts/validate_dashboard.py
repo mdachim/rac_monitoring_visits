@@ -20,8 +20,17 @@ def main() -> None:
     records = data["records"]
     demographics = data["demographicsRecords"]
 
-    assert len(records) == 250
-    assert len(demographics) == 272
+    assert len(records) == data["meta"]["recordCount"] >= 250
+    assert len(demographics) == data["meta"]["demographicRecordCount"] >= 272
+    assert data["meta"]["latestMonth"] == max(record["month"] for record in records)
+    for month in data["months"]:
+        visits = [record for record in records if record["month"] == month["id"]]
+        residents = [record for record in demographics if record["month"] == month["id"]]
+        assert month["coverage"] == len(visits)
+        assert month["demographicsCoverage"] == len(residents)
+        assert month["hosted"] == sum(record["hosted"] for record in residents)
+        mlsp_dates = [record["demographicDate"] for record in residents if record["demographicSource"] == "MLSP"]
+        assert month["demographicsDate"] == (max(mlsp_dates) if mlsp_dates else None)
     assert len({(record["month"], record["racId"]) for record in records}) == len(records)
     assert len({(record["month"], record["racId"]) for record in demographics}) == len(demographics)
     assert all(record["capacity"] is not None for record in demographics)
@@ -53,7 +62,11 @@ def main() -> None:
     assert {record["demographicDate"] for record in february if record["demographicSource"] == "MLSP"} == {"2026-02-23"}
     assert len(january) == 17 and any(record["visitDate"].startswith("2026-02") for record in january)
     assert next(record for record in june if record["racId"] == "2")["raion"] == "Balti"
-    assert data["months"][-1]["demographicsDate"] == "2026-07-20"
+    august = [record for record in demographics if record["month"] == "2026-08"]
+    assert len(august) == 9
+    assert sum(record["hosted"] for record in august) == 543
+    assert sum(record["capacity"] for record in august) == 650
+    assert all(record["demographicSource"] == "ACTED" for record in august)
 
     expected_sheets = ["Demographics", "Infrastructure", "NFI Needs", "Education & Catering", "Services", "Calendar"]
     download_dir = ROOT / "assets" / "downloads"
@@ -97,7 +110,7 @@ def main() -> None:
     assert ">Showing<" not in html
     assert 'id="activeFilterBar"' in html
     assert 'id="downloadWorkbook"' in html and "Download XLSX" in html
-    assert 'href="assets/downloads/rac-monitoring-visits-2026-07.xlsx"' in html
+    assert f'href="assets/downloads/rac-monitoring-visits-{data["meta"]["latestMonth"]}.xlsx"' in html
     assert 'assets/css/styles.css?v=20260814c' in html
     assert 'assets/js/app.js?v=20260814c' in html
     assert 'id="racMap"' in html
@@ -156,7 +169,7 @@ def main() -> None:
             {
                 "koboRecords": len(records),
                 "demographicRecords": len(demographics),
-                "latestMLSP": {"month": "2026-07", "date": "2026-07-20", "racs": len(july), "hosted": 628},
+                "latestReportingMonth": data["months"][-1],
                 "mappedRACs": len(data["locations"]),
                 "dataFormat": "JSON",
                 "map": "Local Moldova TopoJSON",
