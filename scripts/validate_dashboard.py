@@ -64,9 +64,11 @@ def main() -> None:
     assert next(record for record in june if record["racId"] == "2")["raion"] == "Balti"
     august = [record for record in demographics if record["month"] == "2026-08"]
     assert len(august) == 9
-    assert sum(record["hosted"] for record in august) == 543
+    assert sum(record["hosted"] for record in august) == 528
     assert sum(record["capacity"] for record in august) == 650
-    assert all(record["demographicSource"] == "ACTED" for record in august)
+    assert sum(record["pwd"] for record in august) == 67
+    assert all(record["demographicSource"] == "MLSP" for record in august)
+    assert {record["demographicDate"] for record in august} == {"2026-09-01"}
 
     expected_sheets = ["Demographics", "Infrastructure", "NFI Needs", "Education & Catering", "Services", "Calendar"]
     download_dir = ROOT / "assets" / "downloads"

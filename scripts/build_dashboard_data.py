@@ -1,8 +1,9 @@
 """Build the browser-ready RAC monitoring dataset.
 
 ACTED monitoring data remain the source for round coverage and all thematic tabs.
-For demographic measures, the latest MLSP snapshot within each calendar month
-is preferred by RAC ID; ACTED fills RACs or months absent from that snapshot.
+For demographic measures, the latest MLSP snapshot within each reporting month
+is preferred by RAC ID; explicit snapshot overrides handle round alignment.
+ACTED fills RACs or months absent from that snapshot.
 Capacity is always carried forward from the latest MLSP value available for the
 same RAC on or before the selected reporting month.
 RAC coordinates come from rac_map.xlsx and are matched only by RAC ID.
@@ -33,6 +34,10 @@ TARGET = ROOT / "assets" / "data" / "dashboard.json"
 # ACTED used 573 once for the Florilor site that MLSP and the map identify as 574.
 # Keep the source record, but inherit capacity from the matching MLSP RAC history.
 CAPACITY_RAC_ALIASES = {"573": "574"}
+
+# This snapshot supplies demographics for the August reporting round.
+# Preserve its actual date in all dashboard and workbook source labels.
+MLSP_REPORTING_MONTH_OVERRIDES = {"2026-09-01": "2026-08"}
 
 
 def report_month(value: datetime) -> str:
@@ -133,7 +138,9 @@ def load_mlsp_snapshots(path: Path) -> dict:
             uid = rac_id(row[index["uid"]])
             if not isinstance(snapshot_date, datetime) or not uid:
                 continue
-            month = snapshot_date.strftime("%Y-%m")
+            month = MLSP_REPORTING_MONTH_OVERRIDES.get(
+                snapshot_date.date().isoformat(), snapshot_date.strftime("%Y-%m")
+            )
             current = by_month.get(month)
             if current is None or snapshot_date > current["date"]:
                 by_month[month] = {"date": snapshot_date, "rows": {}}
@@ -491,7 +498,7 @@ def main() -> None:
             "source": "ACTED monitoring visits with MLSP demographic precedence",
             "demographicsSource": "Latest monthly MLSP snapshot by RAC ID; ACTED fallback",
             "mapSource": "rac_map.xlsx coordinates matched by RAC ID",
-            "reportingRule": "ACTED visits dated on days 1-7 are assigned to the preceding reporting month. MLSP snapshots use calendar months.",
+            "reportingRule": "ACTED visits dated on days 1-7 are assigned to the preceding reporting month. MLSP snapshots use calendar months, except the 1 September 2026 snapshot supplies August 2026 demographics.",
             "latestMonth": latest["id"],
             "asOf": latest["to"],
             "recordCount": len(records),
