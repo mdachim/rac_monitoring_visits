@@ -33,6 +33,12 @@ def main() -> None:
         assert month["demographicsDate"] == (max(mlsp_dates) if mlsp_dates else None)
     assert len({(record["month"], record["racId"]) for record in records}) == len(records)
     assert len({(record["month"], record["racId"]) for record in demographics}) == len(demographics)
+    visit_months = {(record["racId"], record["visitDate"]): record["month"] for record in records}
+    assert all(
+        visit_months[(record["racId"], record["visitDate"])] <= record["month"]
+        for record in demographics
+        if record.get("visitDate")
+    )
     assert all(record["capacity"] is not None for record in demographics)
     assert {record["demographicSource"] for record in demographics} <= {"MLSP", "ACTED"}
     assert next(record for record in demographics if record["month"] == "2025-05" and record["racId"] == "573")["capacity"] == 40

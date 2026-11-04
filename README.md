@@ -27,7 +27,7 @@ python scripts\validate_dashboard.py
 
 The dashboard is intended to be served through GitHub Pages. For local preview, run `python -m http.server` in the project folder and open the displayed local URL. Opening `index.html` directly through `file://` will not load the JSON file.
 
-MLSP data take precedence for capacity, hosted population, broad age profile and disability figures. Within each calendar month, only the latest MLSP snapshot date is used. RACs or months missing from that snapshot fall back to ACTED. Capacity is carried forward from the latest MLSP value available for each RAC up to the selected month. Raion names always come from ACTED. RAC coordinates are plotted over the local Moldova administrative boundary file; no external map service is required.
+MLSP data take precedence for capacity, hosted population, broad age profile and disability figures. Within each calendar month, only the latest MLSP snapshot date is used. RACs or months missing from that snapshot fall back to ACTED. Capacity is carried forward from the latest MLSP value available for each RAC up to the selected month. Raion names always come from ACTED. When MLSP lists a RAC with no ACTED visit that month, ACTED fields come from the closest earlier visit, so new visits never change past months; with no earlier visit they stay blank, apart from raion, city and address from the first visit. RAC coordinates are plotted over the local Moldova administrative boundary file; no external map service is required.
 
 ## Reporting-month convention
 

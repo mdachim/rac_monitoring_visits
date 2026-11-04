@@ -190,6 +190,16 @@ def kobo_profile(record: dict) -> dict:
     }
 
 
+def visit_base(visits: list[dict], month: str) -> dict:
+    """ACTED values for a month without a visit; later visits never fill past months."""
+    earlier = [visit for visit in visits if visit["month"] <= month]
+    if earlier:
+        return earlier[-1]
+    if visits:
+        return {field: visits[0].get(field) for field in ("raion", "city", "address")}
+    return {}
+
+
 def mlsp_demographic_record(
     base: dict,
     values: dict,
@@ -416,9 +426,9 @@ def main() -> None:
         records.append(record)
     workbook.close()
 
-    latest_by_rac = {}
+    visits_by_rac = {}
     for record in sorted(records, key=lambda item: item["visitDate"] or ""):
-        latest_by_rac[record["racId"]] = record
+        visits_by_rac.setdefault(record["racId"], []).append(record)
 
     demographics_records = []
     month_ids = sorted({record["month"] for record in records})
@@ -441,7 +451,7 @@ def main() -> None:
         used_ids = set()
         if snapshot:
             for uid, values in snapshot["rows"].items():
-                base = dict(kobo_month.get(uid) or latest_by_rac.get(uid) or {})
+                base = dict(kobo_month.get(uid) or visit_base(visits_by_rac.get(uid, []), month))
                 base.update(
                     {
                         "racId": uid,
