@@ -5,4 +5,6 @@ __pycache__/
 !assets/downloads/*.xlsx
 .DS_Store
 Thumbs.db
-.openai/site-source.tar.gz
+.agents/
+.codex-plugins/
+.openai/
