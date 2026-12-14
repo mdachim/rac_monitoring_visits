@@ -33,4 +33,4 @@ MLSP data take precedence for capacity, hosted population, broad age profile and
 
 Visits dated from the 1st through the 7th are assigned to the preceding reporting month. If the same RAC appears more than once in a reporting wave, the latest submission is retained.
 
-The August 2026 reporting round uses the MLSP snapshot dated 1 September 2026 for demographics and capacity, alongside August ACTED monitoring visits. This explicit reporting-month override preserves the actual MLSP snapshot date in dashboard and workbook labels; other snapshots retain their calendar-month assignment.
+The August, September and November 2026 reporting rounds use the MLSP snapshots dated 1 September, 6 October and 11 December 2026 for demographics and capacity, alongside that round's ACTED monitoring visits. These explicit reporting-month overrides preserve the actual MLSP snapshot date in dashboard and workbook labels; other snapshots retain their calendar-month assignment.
