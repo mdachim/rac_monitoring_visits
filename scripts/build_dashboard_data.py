@@ -35,9 +35,13 @@ TARGET = ROOT / "assets" / "data" / "dashboard.json"
 # Keep the source record, but inherit capacity from the matching MLSP RAC history.
 CAPACITY_RAC_ALIASES = {"573": "574"}
 
-# This snapshot supplies demographics for the August reporting round.
-# Preserve its actual date in all dashboard and workbook source labels.
-MLSP_REPORTING_MONTH_OVERRIDES = {"2026-09-01": "2026-08"}
+# These snapshots supply demographics for the preceding reporting round.
+# Preserve their actual dates in all dashboard and workbook source labels.
+MLSP_REPORTING_MONTH_OVERRIDES = {
+    "2026-09-01": "2026-08",
+    "2026-10-06": "2026-09",
+    "2026-12-11": "2026-11",
+}
 
 
 def report_month(value: datetime) -> str:
@@ -508,7 +512,7 @@ def main() -> None:
             "source": "ACTED monitoring visits with MLSP demographic precedence",
             "demographicsSource": "Latest monthly MLSP snapshot by RAC ID; ACTED fallback",
             "mapSource": "rac_map.xlsx coordinates matched by RAC ID",
-            "reportingRule": "ACTED visits dated on days 1-7 are assigned to the preceding reporting month. MLSP snapshots use calendar months, except the 1 September 2026 snapshot supplies August 2026 demographics.",
+            "reportingRule": "ACTED visits dated on days 1-7 are assigned to the preceding reporting month. MLSP snapshots use calendar months, except the 1 September, 6 October and 11 December 2026 snapshots supply the August, September and November 2026 rounds.",
             "latestMonth": latest["id"],
             "asOf": latest["to"],
             "recordCount": len(records),
